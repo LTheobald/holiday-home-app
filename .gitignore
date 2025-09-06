@@ -1,0 +1,11 @@
+node_modules
+.pnpm-store
+.next
+out
+build
+.env*
+!.env.example
+.DS_Store
+coverage
+*.log
+docker-data

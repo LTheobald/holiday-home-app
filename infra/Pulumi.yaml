@@ -1,0 +1,15 @@
+name: holiday-home
+runtime: yaml
+description: Holiday Home AWS infra (VPC, RDS Postgres, ECR, ECS Fargate)
+config:
+  holiday:rdsUsername:
+    type: string
+  holiday:rdsPassword:
+    type: string
+    secret: true
+  holiday:dbName:
+    type: string
+  holiday:ecrRepository:
+    type: string
+  holiday:ecsDesiredCount:
+    type: number

@@ -1,0 +1,5 @@
+config:
+  aws:region: eu-west-1
+  holiday:dbName: holiday
+  holiday:ecrRepository: holiday-home
+  holiday:ecsDesiredCount: 1

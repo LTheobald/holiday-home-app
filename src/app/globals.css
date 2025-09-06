@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { font-size: 18px; }
+a:focus-visible, button:focus-visible, input:focus-visible { @apply outline-none ring-2 ring-offset-2 ring-blue-600 rounded-lg; }
