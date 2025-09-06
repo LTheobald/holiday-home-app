@@ -11,29 +11,18 @@ resources:
 
   cluster:
     type: aws:ecs/cluster:Cluster
-    properties: {}
 
   dbSubnetGroup:
     type: aws:rds/subnetGroup:SubnetGroup
     properties:
       subnetIds: ${vpc.privateSubnetIds}
-      tags:
-        Name: holiday-db-subnets
 
   dbSecGroup:
     type: aws:ec2/securityGroup:SecurityGroup
     properties:
       vpcId: ${vpc.vpcId}
-      ingress:
-        - protocol: tcp
-          fromPort: 5432
-          toPort: 5432
-          cidrBlocks: ["0.0.0.0/0"] # TODO: tighten to only ECS tasks
-      egress:
-        - protocol: -1
-          fromPort: 0
-          toPort: 0
-          cidrBlocks: ["0.0.0.0/0"]
+      ingress: [ { protocol: tcp, fromPort: 5432, toPort: 5432, cidrBlocks: ["0.0.0.0/0"] } ]
+      egress:  [ { protocol: -1, fromPort: 0, toPort: 0, cidrBlocks: ["0.0.0.0/0"] } ]
 
   rds:
     type: aws:rds/instance:Instance
@@ -41,7 +30,7 @@ resources:
       instanceClass: db.t4g.micro
       allocatedStorage: 20
       engine: postgres
-      engineVersion: "16"
+      engineVersion: "17"
       username: ${holiday:rdsUsername}
       password: ${holiday:rdsPassword}
       dbSubnetGroupName: ${dbSubnetGroup.name}
@@ -53,14 +42,7 @@ resources:
     type: aws:iam/role:Role
     properties:
       assumeRolePolicy: |
-        {
-          "Version": "2012-10-17",
-          "Statement": [{
-            "Action": "sts:AssumeRole",
-            "Principal": {"Service": "ecs-tasks.amazonaws.com"},
-            "Effect": "Allow"
-          }]
-        }
+        {"Version":"2012-10-17","Statement":[{"Action":"sts:AssumeRole","Principal":{"Service":"ecs-tasks.amazonaws.com"},"Effect":"Allow"}]}
 
   taskExecPolicy:
     type: aws:iam/rolePolicyAttachment:RolePolicyAttachment
@@ -82,8 +64,7 @@ resources:
           - name: web
             image: ${ecrRepo.repositoryUrl}:latest
             essential: true
-            portMappings:
-              - containerPort: 3000
+            portMappings: [ { containerPort: 3000 } ]
             environment:
               - name: DATABASE_URL
                 value: postgresql://${holiday:rdsUsername}:${holiday:rdsPassword}@${rds.address}:5432/${holiday:dbName}
@@ -104,16 +85,8 @@ resources:
     type: aws:ec2/securityGroup:SecurityGroup
     properties:
       vpcId: ${vpc.vpcId}
-      ingress:
-        - protocol: tcp
-          fromPort: 80
-          toPort: 80
-          cidrBlocks: ["0.0.0.0/0"]
-      egress:
-        - protocol: -1
-          fromPort: 0
-          toPort: 0
-          cidrBlocks: ["0.0.0.0/0"]
+      ingress: [ { protocol: tcp, fromPort: 80, toPort: 80, cidrBlocks: ["0.0.0.0/0"] } ]
+      egress:  [ { protocol: -1, fromPort: 0, toPort: 0, cidrBlocks: ["0.0.0.0/0"] } ]
 
   alb:
     type: awsx:lb:ApplicationLoadBalancer
@@ -126,9 +99,7 @@ resources:
     properties:
       loadBalancer: ${alb}
       port: 80
-      defaultActions:
-        - type: forward
-          targetGroupArn: ${targetGroup.targetGroup.arn}
+      defaultActions: [ { type: forward, targetGroupArn: ${targetGroup.targetGroup.arn} } ]
 
   targetGroup:
     type: awsx:lb:ApplicationTargetGroup
@@ -137,8 +108,7 @@ resources:
       port: 3000
       protocol: HTTP
       targetType: ip
-      healthCheck:
-        path: /
+      healthCheck: { path: '/' }
 
   service:
     type: aws:ecs/service:Service

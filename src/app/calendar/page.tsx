@@ -19,7 +19,6 @@ export default function BookingCalendar() {
 
   function requestReservation(slot: { start: Date; end: Date }) {
     alert(`Requested ${slot.start.toDateString()} → ${slot.end.toDateString()}`)
-    // TODO: POST /api/bookings/request
   }
 
   return (
