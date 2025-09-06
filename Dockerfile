@@ -1,5 +1,5 @@
 # ---- Build deps ----
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS deps
 RUN corepack enable && corepack prepare pnpm@10.15.0 --activate
 RUN apk add --no-cache openssl
 WORKDIR /app
@@ -7,7 +7,7 @@ COPY package.json pnpm-lock.yaml* ./
 RUN pnpm install --frozen-lockfile
 
 # ---- Build ----
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 RUN corepack enable && corepack prepare pnpm@10.15.0 --activate
 RUN apk add --no-cache openssl
 WORKDIR /app
@@ -17,7 +17,7 @@ RUN pnpm prisma:generate
 RUN pnpm build
 
 # ---- Runtime ----
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 RUN corepack enable && corepack prepare pnpm@10.15.0 --activate
 RUN apk add --no-cache openssl
 WORKDIR /app
