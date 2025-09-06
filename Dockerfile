@@ -1,13 +1,13 @@
 # ---- Build deps ----
-FROM node:20-alpine AS deps
-RUN corepack enable && corepack prepare pnpm@9.6.0 --activate
+FROM node:24-alpine AS deps
+RUN corepack enable && corepack prepare pnpm@10.15.1 --activate
 WORKDIR /app
 COPY package.json pnpm-lock.yaml* ./
 RUN pnpm install --frozen-lockfile
 
 # ---- Build ----
-FROM node:20-alpine AS builder
-RUN corepack enable && corepack prepare pnpm@9.6.0 --activate
+FROM node:24-alpine AS builder
+RUN corepack enable && corepack prepare pnpm@10.15.1 --activate
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -15,8 +15,8 @@ RUN pnpm prisma:generate
 RUN pnpm build
 
 # ---- Runtime ----
-FROM node:20-alpine AS runner
-RUN corepack enable && corepack prepare pnpm@9.6.0 --activate
+FROM node:24-alpine AS runner
+RUN corepack enable && corepack prepare pnpm@10.15.1 --activate
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=builder /app/public ./public

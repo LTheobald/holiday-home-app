@@ -1,14 +1,32 @@
 'use client'
-import { useUser } from '@auth0/nextjs-auth0/client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+
+type SessionUser = { [k: string]: any }
 
 export default function Admin() {
-  const { user } = useUser()
+  const [user, setUser] = useState<SessionUser | null>(null)
+
+  useEffect(() => {
+    ;(async () => {
+      try {
+        const res = await fetch('/auth/profile', { credentials: 'include' })
+        if (res.ok) {
+          const data = await res.json()
+          setUser(data?.user ?? null)
+        }
+      } catch {}
+    })()
+  }, [])
+
   const isOwner = useMemo(() => {
-    const roles = (user?.['https://example.com/roles'] as string[]) || []
-    return roles.includes('owner')
+    const roles: string[] =
+      (user?.['https://example.com/roles'] as string[]) ||
+      (user?.roles as string[]) || []
+    return roles.map(r => r?.toLowerCase?.()).includes('owner')
   }, [user])
+
   const [property, setProperty] = useState({ name: 'The Retreat', location: 'Smiths Lake, NSW' })
+  if (!user) return <p>Please log in.</p>
   if (!isOwner) return <p>Admins only.</p>
 
   return (
