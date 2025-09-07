@@ -1,10 +1,6 @@
 import './globals.css'
 import { ReactNode } from 'react'
-import Link from 'next/link'
 import { ThemeProvider } from '@/components/theme-provider'
-import { UserNav } from '@/components/user-nav'
-
-export const metadata = { title: 'Holiday Home', description: 'Family holiday home manager' }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
